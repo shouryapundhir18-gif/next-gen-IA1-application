@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBuddy — Your Smart Study Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #43e97b;
+    --accent4: #ffd93d;
+    --text: #e8eaf0;
+    --text2: #8890a8;
+    --text3: #555d75;
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .light-mode {
+    --bg: #f0f2f8;
+    --surface: #ffffff;
+    --surface2: #e8ecf5;
+    --border: #d0d6e8;
+    --text: #1a1d2e;
+    --text2: #5a6080;
+    --text3: #9aa0bb;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .3s, color .3s;
+  }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* SPLASH SCREEN */
+  #splash {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(135deg, #0d0f14 0%, #1a1040 50%, #0d1a14 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    animation: splashOut 0.6s ease 2.2s forwards;
+  }
+  @keyframes splashOut { to { opacity:0; pointer-events:none; } }
+  .splash-logo { font-family:'Syne',sans-serif; font-size:3rem; font-weight:800; letter-spacing:-2px; }
+  .splash-logo span { color: var(--accent); }
+  .splash-sub { color: var(--text2); margin-top:.5rem; font-size:.95rem; letter-spacing:.1em; text-transform:uppercase; }
+  .splash-bar { width:160px; height:3px; background:var(--border); border-radius:4px; margin-top:2rem; overflow:hidden; }
+  .splash-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent3)); border-radius:4px; animation: fillBar 2s ease forwards; }
+  @keyframes fillBar { from{width:0} to{width:100%} }
+
+  /* APP SHELL */
+  #app { display:flex; height:100vh; overflow:hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:240px; background:var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:1.5rem 1rem; gap:.4rem;
+    transition: transform .3s, width .3s;
+    flex-shrink: 0;
+  }
+  .sidebar-logo { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; padding:.5rem .8rem 1.5rem; letter-spacing:-1px; }
+  .sidebar-logo span { color:var(--accent); }
+  .nav-item {
+    display:flex; align-items:center; gap:.75rem; padding:.7rem .9rem; border-radius:12px;
+    cursor:pointer; font-size:.9rem; font-weight:500; color:var(--text2);
+    transition: all .2s; user-select:none; border:1px solid transparent;
+  }
+  .nav-item:hover { background:var(--surface2); color:var(--text); }
+  .nav-item.active { background: rgba(108,99,255,.15); color:var(--accent); border-color:rgba(108,99,255,.3); }
+  .nav-icon { font-size:1.1rem; width:20px; text-align:center; }
+  .nav-badge { margin-left:auto; background:var(--accent2); color:#fff; font-size:.65rem; padding:.1rem .4rem; border-radius:20px; font-weight:700; }
+
+  .sidebar-section { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--text3); padding:.4rem .9rem; margin-top:.8rem; }
+  .sidebar-bottom { margin-top:auto; display:flex; flex-direction:column; gap:.5rem; }
+  .avatar-row { display:flex; align-items:center; gap:.75rem; padding:.7rem .9rem; border-radius:12px; cursor:pointer; }
+  .avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; flex-shrink:0; }
+  .avatar-info { flex:1; min-width:0; }
+  .avatar-name { font-size:.85rem; font-weight:600; }
+  .avatar-role { font-size:.72rem; color:var(--text2); }
+
+  /* MAIN CONTENT */
+  .main { flex:1; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; }
+  .topbar {
+    position:sticky; top:0; z-index:10; background:rgba(13,15,20,.85);
+    backdrop-filter:blur(16px); border-bottom:1px solid var(--border);
+    padding:.9rem 1.5rem; display:flex; align-items:center; gap:1rem;
+    .light-mode & { background:rgba(240,242,248,.85); }
+  }
+  .topbar-title { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:700; flex:1; }
+  .topbar-actions { display:flex; align-items:center; gap:.6rem; }
+  .icon-btn {
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:1rem; transition:all .2s;
+  }
+  .icon-btn:hover { background:var(--surface2); border-color:var(--accent); }
+  .search-bar {
+    display:flex; align-items:center; gap:.5rem; background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:.45rem .9rem; flex:1; max-width:300px;
+  }
+  .search-bar input { background:none; border:none; outline:none; color:var(--text); font-family:inherit; font-size:.85rem; flex:1; }
+  .search-bar input::placeholder { color:var(--text3); }
+
+  /* CONTENT AREA */
+  .content { padding:1.5rem; flex:1; }
+  .section { display:none; }
+  .section.active { display:block; animation: fadeUp .35s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; }
+  .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+  .grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; }
+
+  /* CARDS */
+  .card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:1.25rem; transition:border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:var(--shadow); }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+  .card-title { font-family:'Syne',sans-serif; font-size:.95rem; font-weight:700; }
+  .card-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+
+  /* STAT CARDS */
+  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; line-height:1; }
+  .stat-label { font-size:.8rem; color:var(--text2); margin-top:.3rem; }
+  .stat-change { font-size:.75rem; margin-top:.5rem; }
+  .pos { color:var(--accent3); }
+  .neg { color:var(--accent2); }
+
+  /* STREAK */
+  .streak-fire { font-size:1.5rem; animation: fire 1s ease infinite alternate; }
+  @keyframes fire { from{transform:scale(1)} to{transform:scale(1.15)} }
+
+  /* PROGRESS BAR */
+  .progress-wrap { background:var(--surface2); border-radius:99px; height:8px; overflow:hidden; margin-top:.5rem; }
+  .progress-bar { height:100%; border-radius:99px; transition:width .6s ease; }
+  .prog-purple { background:linear-gradient(90deg,var(--accent),#9c8bff); }
+  .prog-green { background:linear-gradient(90deg,var(--accent3),#22c55e); }
+  .prog-red { background:linear-gradient(90deg,var(--accent2),#ff9800); }
+  .prog-yellow { background:linear-gradient(90deg,var(--accent4),#ff9800); }
+
+  /* TAGS / BADGES */
+  .tag { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .65rem; border-radius:99px; font-size:.72rem; font-weight:600; }
+  .tag-purple { background:rgba(108,99,255,.15); color:var(--accent); }
+  .tag-green { background:rgba(67,233,123,.15); color:var(--accent3); }
+  .tag-red { background:rgba(255,107,107,.15); color:var(--accent2); }
+  .tag-yellow { background:rgba(255,217,61,.15); color:var(--accent4); }
+
+  /* BUTTONS */
+  .btn {
+    display:inline-flex; align-items:center; gap:.5rem; padding:.6rem 1.2rem;
+    border-radius:10px; font-family:inherit; font-size:.85rem; font-weight:600;
+    cursor:pointer; border:none; transition:all .2s;
+  }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#5a52e8; transform:translateY(-1px); }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-ghost { background:transparent; color:var(--text2); }
+  .btn-ghost:hover { color:var(--text); background:var(--surface2); }
+  .btn-sm { padding:.4rem .8rem; font-size:.78rem; }
+  .btn-danger { background:rgba(255,107,107,.15); color:var(--accent2); border:1px solid rgba(255,107,107,.3); }
+
+  /* POMODORO TIMER */
+  .timer-ring-wrap { position:relative; width:220px; height:220px; margin:0 auto; }
+  .timer-svg { transform:rotate(-90deg); }
+  .timer-track { fill:none; stroke:var(--border); stroke-width:10; }
+  .timer-progress { fill:none; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .5s ease; }
+  .timer-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .timer-display { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; line-height:1; }
+  .timer-mode { font-size:.75rem; color:var(--text2); margin-top:.3rem; text-transform:uppercase; letter-spacing:.1em; }
+  .timer-controls { display:flex; gap:.8rem; justify-content:center; margin-top:1.5rem; }
+
+  /* TASKS */
+  .task-item {
+    display:flex; align-items:center; gap:.9rem; padding:.9rem 1rem;
+    border-radius:12px; border:1px solid var(--border); background:var(--surface);
+    margin-bottom:.6rem; transition:all .2s; cursor:pointer;
+  }
+  .task-item:hover { border-color:var(--accent); }
+  .task-check { width:20px; height:20px; border-radius:6px; border:2px solid var(--border); flex-shrink:0; transition:all .2s; display:flex; align-items:center; justify-content:center; font-size:.7rem; cursor:pointer; }
+  .task-check.done { background:var(--accent3); border-color:var(--accent3); color:#fff; }
+  .task-info { flex:1; min-width:0; }
+  .task-title { font-size:.88rem; font-weight:500; }
+  .task-title.done-text { text-decoration:line-through; color:var(--text3); }
+  .task-meta { font-size:.75rem; color:var(--text2); margin-top:.15rem; display:flex; gap:.6rem; }
+  .task-pri { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:.35rem; }
+  .pri-high { background:var(--accent2); }
+  .pri-med { background:var(--accent4); }
+  .pri-low { background:var(--accent3); }
+
+  /* SCHEDULE */
+  .schedule-row { display:flex; gap:.8rem; padding:.7rem 0; border-bottom:1px solid var(--border); align-items:center; }
+  .schedule-time { font-size:.78rem; color:var(--text2); width:60px; flex-shrink:0; font-weight:500; }
+  .schedule-block { flex:1; background:rgba(108,99,255,.12); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:.5rem .75rem; font-size:.82rem; font-weight:500; }
+  .schedule-block.green { background:rgba(67,233,123,.1); border-color:var(--accent3); }
+  .schedule-block.red { background:rgba(255,107,107,.1); border-color:var(--accent2); }
+  .schedule-block.yellow { background:rgba(255,217,61,.1); border-color:var(--accent4); }
+
+  /* ANALYTICS CHART */
+  .chart-bar-wrap { display:flex; align-items:flex-end; gap:.5rem; height:120px; }
+  .chart-bar { flex:1; border-radius:6px 6px 0 0; transition:height .6s ease; min-width:24px; position:relative; cursor:pointer; }
+  .chart-bar:hover::after { content:attr(data-val); position:absolute; top:-24px; left:50%; transform:translateX(-50%); font-size:.7rem; background:var(--surface); border:1px solid var(--border); padding:.1rem .35rem; border-radius:4px; white-space:nowrap; }
+  .chart-labels { display:flex; gap:.5rem; margin-top:.4rem; }
+  .chart-label { flex:1; text-align:center; font-size:.7rem; color:var(--text3); }
+
+  /* FRIENDS / GROUPS */
+  .buddy-card { display:flex; align-items:center; gap:.9rem; padding:.9rem 1rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:.6rem; }
+  .buddy-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; flex-shrink:0; }
+  .buddy-info { flex:1; }
+  .buddy-name { font-size:.88rem; font-weight:600; }
+  .buddy-status { font-size:.75rem; color:var(--text2); }
+  .online-dot { width:8px; height:8px; border-radius:50%; background:var(--accent3); flex-shrink:0; }
+
+  /* CHAT */
+  .chat-wrap { display:flex; flex-direction:column; height:400px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .chat-msgs { flex:1; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:.6rem; }
+  .msg { max-width:70%; }
+  .msg.me { align-self:flex-end; }
+  .msg-bubble { padding:.6rem .9rem; border-radius:12px; font-size:.84rem; line-height:1.4; }
+  .msg.them .msg-bubble { background:var(--surface2); border-radius:4px 12px 12px 12px; }
+  .msg.me .msg-bubble { background:var(--accent); color:#fff; border-radius:12px 4px 12px 12px; }
+  .msg-time { font-size:.68rem; color:var(--text3); margin-top:.2rem; text-align:right; }
+  .msg.them .msg-time { text-align:left; }
+  .chat-input-row { padding:.75rem 1rem; border-top:1px solid var(--border); display:flex; gap:.6rem; }
+  .chat-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.55rem .9rem; color:var(--text); font-family:inherit; font-size:.85rem; outline:none; }
+  .chat-input:focus { border-color:var(--accent); }
+
+  /* NOTES */
+  .note-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.1rem; transition:all .2s; cursor:pointer; }
+  .note-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .note-icon { font-size:1.6rem; margin-bottom:.6rem; }
+  .note-name { font-size:.88rem; font-weight:600; margin-bottom:.3rem; }
+  .note-meta { font-size:.73rem; color:var(--text2); }
+
+  /* LEADERBOARD */
+  .lb-row { display:flex; align-items:center; gap:.9rem; padding:.8rem 1rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:.5rem; transition:all .2s; }
+  .lb-row.me-row { border-color:var(--accent); background:rgba(108,99,255,.08); }
+  .lb-rank { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; width:28px; text-align:center; }
+  .lb-rank.gold { color:#ffd93d; }
+  .lb-rank.silver { color:#b0bec5; }
+  .lb-rank.bronze { color:#ff9800; }
+  .lb-info { flex:1; }
+  .lb-pts { font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; color:var(--accent4); }
+
+  /* BADGES */
+  .badge-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:.8rem; }
+  .badge-item { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1rem .8rem; text-align:center; transition:all .2s; }
+  .badge-item.earned { border-color:var(--accent4); background:rgba(255,217,61,.06); }
+  .badge-item:hover { transform:translateY(-2px); }
+  .badge-icon { font-size:2rem; margin-bottom:.4rem; }
+  .badge-name { font-size:.72rem; font-weight:600; line-height:1.2; }
+  .badge-item.locked { opacity:.4; filter:grayscale(1); }
+
+  /* AI CHATBOT */
+  .ai-msg { padding:.7rem 1rem; border-radius:12px; font-size:.85rem; line-height:1.5; }
+  .ai-msg.user { background:var(--accent); color:#fff; margin-left:2rem; border-radius:12px 4px 12px 12px; }
+  .ai-msg.bot { background:var(--surface2); border:1px solid var(--border); margin-right:2rem; border-radius:4px 12px 12px 12px; }
+  .ai-thinking { display:flex; gap:.3rem; padding:.7rem 1rem; }
+  .ai-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:think .8s ease infinite; }
+  .ai-dot:nth-child(2){animation-delay:.15s}
+  .ai-dot:nth-child(3){animation-delay:.3s}
+  @keyframes think { 0%,80%,100%{transform:scale(.8);opacity:.5} 40%{transform:scale(1.1);opacity:1} }
+
+  /* MODALS */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .modal-overlay.open { display:flex; animation:fadeIn .2s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:1.75rem; width:90%; max-width:480px; animation:scaleIn .25s ease; }
+  @keyframes scaleIn { from{transform:scale(.94);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; }
+  .modal-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; }
+  .modal-close { cursor:pointer; color:var(--text2); font-size:1.2rem; padding:.2rem; line-height:1; }
+  .form-row { margin-bottom:1rem; }
+  .form-label { font-size:.8rem; font-weight:600; color:var(--text2); margin-bottom:.4rem; display:block; text-transform:uppercase; letter-spacing:.06em; }
+  .form-input {
+    width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+    padding:.65rem .9rem; color:var(--text); font-family:inherit; font-size:.88rem; outline:none;
+    transition:border-color .2s;
+  }
+  .form-input:focus { border-color:var(--accent); }
+  select.form-input { cursor:pointer; }
+
+  /* TOAST */
+  #toast {
+    position:fixed; bottom:1.5rem; right:1.5rem; z-index:999;
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:.75rem 1.2rem; font-size:.85rem; font-weight:500;
+    display:flex; align-items:center; gap:.6rem; box-shadow:var(--shadow);
+    transform:translateY(80px); opacity:0; transition:all .3s ease;
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+  #toast.success { border-color:var(--accent3); }
+  #toast.error { border-color:var(--accent2); }
+
+  /* MOTIVATIONAL QUOTE */
+  .quote-card { background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(67,233,123,.08)); border:1px solid rgba(108,99,255,.3); border-radius:var(--radius); padding:1.5rem; text-align:center; }
+  .quote-text { font-family:'Syne',sans-serif; font-size:1rem; font-weight:600; line-height:1.5; margin-bottom:.5rem; }
+  .quote-author { font-size:.8rem; color:var(--text2); }
+
+  /* COUNTDOWN */
+  .exam-countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; }
+  .countdown-unit { background:var(--surface2); border-radius:12px; padding:.8rem; text-align:center; }
+  .countdown-num { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; }
+  .countdown-label { font-size:.65rem; color:var(--text2); text-transform:uppercase; letter-spacing:.08em; }
+
+  /* MUSIC PLAYER */
+  .music-bar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.25rem; display:flex; align-items:center; gap:1rem; }
+  .music-info { flex:1; min-width:0; }
+  .music-title { font-size:.85rem; font-weight:600; }
+  .music-artist { font-size:.75rem; color:var(--text2); }
+  .music-controls { display:flex; gap:.5rem; align-items:center; }
+  .music-btn { width:32px; height:32px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:.85rem; transition:all .2s; }
+  .music-btn:hover { background:var(--accent); border-color:var(--accent); }
+  .music-btn.play { background:var(--accent); border-color:var(--accent); width:38px; height:38px; }
+
+  /* SECTION HEADERS */
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+  .section-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom:1.5rem; }
+  .page-title { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; }
+  .page-subtitle { font-size:.88rem; color:var(--text2); margin-top:.3rem; }
+
+  /* TABS */
+  .tab-row { display:flex; gap:.3rem; background:var(--surface2); border-radius:12px; padding:.3rem; margin-bottom:1.25rem; }
+  .tab-btn { flex:1; padding:.5rem; border-radius:9px; border:none; background:none; color:var(--text2); font-family:inherit; font-size:.82rem; font-weight:500; cursor:pointer; transition:all .2s; }
+  .tab-btn.active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.3); }
+
+  /* CALENDAR */
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:8px; font-size:.8rem; cursor:pointer; transition:all .2s; }
+  .cal-day:hover { background:var(--surface2); }
+  .cal-day.today { background:var(--accent); color:#fff; font-weight:700; }
+  .cal-day.has-event { position:relative; }
+  .cal-day.has-event::after { content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:var(--accent3); }
+  .cal-day.other-month { opacity:.3; }
+  .cal-header-day { text-align:center; font-size:.72rem; font-weight:700; color:var(--text3); padding:.3rem 0; text-transform:uppercase; }
+
+  /* MOBILE BOTTOM NAV */
+  .bottom-nav {
+    display:none; position:fixed; bottom:0; left:0; right:0; z-index:20;
+    background:var(--surface); border-top:1px solid var(--border);
+    padding:.5rem 0 calc(.5rem + env(safe-area-inset-bottom));
+  }
+  .bottom-nav-inner { display:flex; justify-content:space-around; }
+  .bn-item { display:flex; flex-direction:column; align-items:center; gap:.2rem; padding:.4rem .8rem; cursor:pointer; border-radius:10px; transition:all .2s; }
+  .bn-item.active { color:var(--accent); }
+  .bn-icon { font-size:1.2rem; }
+  .bn-label { font-size:.6rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:inherit; }
+  .bn-item:not(.active) .bn-label { color:var(--text3); }
+
+  @media (max-width:768px) {
+    .sidebar { display:none; }
+    .bottom-nav { display:block; }
+    .content { padding:1rem; padding-bottom:5rem; }
+    .topbar { padding:.75rem 1rem; }
+    .search-bar { max-width:none; }
+    .grid-4 { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+
+  /* DIVIDER */
+  .divider { border:none; border-top:1px solid var(--border); margin:1rem 0; }
+
+  /* STREAK HEATMAP */
+  .heatmap { display:flex; gap:3px; flex-wrap:wrap; }
+  .hm-cell { width:12px; height:12px; border-radius:3px; background:var(--surface2); transition:background .3s; }
+  .hm-cell.lv1 { background:rgba(108,99,255,.3); }
+  .hm-cell.lv2 { background:rgba(108,99,255,.55); }
+  .hm-cell.lv3 { background:rgba(108,99,255,.8); }
+  .hm-cell.lv4 { background:var(--accent); }
+
+  /* FOCUS MODE OVERLAY */
+  #focusOverlay {
+    display:none; position:fixed; inset:0; z-index:500;
+    background:rgba(13,15,20,.97);
+    flex-direction:column; align-items:center; justify-content:center;
+    gap:1.5rem;
+  }
+  #focusOverlay.on { display:flex; }
+  .focus-title { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--accent); }
+  .focus-hint { color:var(--text2); font-size:.9rem; }
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash">
+  <div class="splash-logo">Study<span>Buddy</span></div>
+  <div class="splash-sub">Your Smart Study Companion</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- Focus Mode Overlay -->
+<div id="focusOverlay">
+  <div style="font-size:4rem">🎯</div>
+  <div class="focus-title">Focus Mode ON</div>
+  <div class="focus-hint">All distractions blocked. Stay in the zone.</div>
+  <div id="focusTimer" style="font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--text)">25:00</div>
+  <button class="btn btn-danger" onclick="toggleFocus()">Exit Focus Mode</button>
+</div>
+
+<!-- App Shell -->
+<div id="app">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">Study<span>Buddy</span></div>
+
+    <div class="sidebar-section">Main</div>
+    <div class="nav-item active" onclick="showSection('home',this)"><span class="nav-icon">🏠</span> Dashboard</div>
+    <div class="nav-item" onclick="showSection('planner',this)"><span class="nav-icon">📅</span> Planner</div>
+    <div class="nav-item" onclick="showSection('tasks',this)"><span class="nav-icon">✅</span> Tasks <span class="nav-badge" id="taskBadge">3</span></div>
+    <div class="nav-item" onclick="showSection('timer',this)"><span class="nav-icon">⏱️</span> Focus Timer</div>
+    <div class="nav-item" onclick="showSection('notes',this)"><span class="nav-icon">📁</span> Notes</div>
+
+    <div class="sidebar-section">Social</div>
+    <div class="nav-item" onclick="showSection('groups',this)"><span class="nav-icon">👥</span> Study Groups</div>
+    <div class="nav-item" onclick="showSection('chat',this)"><span class="nav-icon">💬</span> Chat</div>
+
+    <div class="sidebar-section">Insights</div>
+    <div class="nav-item" onclick="showSection('analytics',this)"><span class="nav-icon">📊</span> Analytics</div>
+    <div class="nav-item" onclick="showSection('gamification',this)"><span class="nav-icon">🏆</span> Achievements</div>
+    <div class="nav-item" onclick="showSection('ai',this)"><span class="nav-icon">🤖</span> AI Buddy</div>
+
+    <div class="sidebar-bottom">
+      <div class="nav-item" onclick="toggleTheme()"><span class="nav-icon" id="themeIcon">🌙</span> <span id="themeLabel">Light Mode</span></div>
+      <div class="avatar-row">
+        <div class="avatar">AS</div>
+        <div class="avatar-info">
+          <div class="avatar-name">Aryan S.</div>
+          <div class="avatar-role">Class 12 · Science</div>
+        </div>
+        <span style="color:var(--text3);font-size:.8rem">⚙️</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="icon-btn" onclick="toggleSidebar()" style="display:none" id="menuBtn">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <div class="search-bar">
+          <span style="color:var(--text3)">🔍</span>
+          <input placeholder="Search topics, tasks..." id="searchInput">
+        </div>
+        <div class="icon-btn" onclick="showToast('🔔 No new notifications','success')" title="Notifications">🔔</div>
+        <div class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="topThemeBtn">🌙</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== HOME ===== -->
+      <div class="section active" id="sec-home">
+        <div class="page-header">
+          <div class="page-title">Good morning, Aryan 👋</div>
+          <div class="page-subtitle">Wednesday, March 25, 2026 · You have 3 tasks due today</div>
+        </div>
+
+        <!-- Quote -->
+        <div class="quote-card" style="margin-bottom:1.25rem">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">✨</div>
+          <div class="quote-text">"The secret of getting ahead is getting started."</div>
+          <div class="quote-author">— Mark Twain</div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="grid-4" style="margin-bottom:1.25rem">
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="stat-value">4.5h</div>
+                <div class="stat-label">Today's Study</div>
+              </div>
+              <span style="font-size:1.5rem">⏰</span>
+            </div>
+            <div class="stat-change pos">↑ +30m vs yesterday</div>
+          </div>
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="stat-value" style="color:var(--accent2)">🔥 12</div>
+                <div class="stat-label">Day Streak</div>
+              </div>
+              <span class="streak-fire">🔥</span>
+            </div>
+            <div class="stat-change pos">Best: 21 days</div>
+          </div>
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="stat-value">7/10</div>
+                <div class="stat-label">Tasks Done</div>
+              </div>
+              <span style="font-size:1.5rem">✅</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar prog-green" style="width:70%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="stat-value" style="color:var(--accent4)">840</div>
+                <div class="stat-label">XP Points</div>
+              </div>
+              <span style="font-size:1.5rem">⭐</span>
+            </div>
+            <div class="stat-change pos">↑ +60 today</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:1.25rem">
+          <!-- Today's Schedule -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📅 Today's Schedule</div>
+              <button class="btn btn-sm btn-outline" onclick="showSection('planner',document.querySelector('[onclick*=planner]'))">View All</button>
+            </div>
+            <div class="schedule-row"><div class="schedule-time">8:00 AM</div><div class="schedule-block">Mathematics — Calculus Ch.5</div></div>
+            <div class="schedule-row"><div class="schedule-time">10:00 AM</div><div class="schedule-block green">Physics — Wave Motion</div></div>
+            <div class="schedule-row"><div class="schedule-time">12:00 PM</div><div class="schedule-block yellow">Chemistry — Organic Reactions</div></div>
+            <div class="schedule-row"><div class="schedule-time">3:00 PM</div><div class="schedule-block red">Biology — Cell Division</div></div>
+            <div class="schedule-row" style="border:none"><div class="schedule-time">6:00 PM</div><div class="schedule-block">English — Essay Writing</div></div>
+          </div>
+
+          <!-- Exam Countdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📌 Exam Countdown</div>
+              <span class="tag tag-red">Board Exams</span>
+            </div>
+            <div style="text-align:center;margin-bottom:1rem;font-size:.85rem;color:var(--text2)">JEE Mains 2026 — April 20</div>
+            <div class="exam-countdown">
+              <div class="countdown-unit"><div class="countdown-num" id="cd-days">26</div><div class="countdown-label">Days</div></div>
+              <div class="countdown-unit"><div class="countdown-num" id="cd-hrs">14</div><div class="countdown-label">Hours</div></div>
+              <div class="countdown-unit"><div class="countdown-num" id="cd-min">32</div><div class="countdown-label">Mins</div></div>
+              <div class="countdown-unit"><div class="countdown-num" id="cd-sec">08</div><div class="countdown-label">Secs</div></div>
+            </div>
+            <hr class="divider">
+            <div style="font-size:.82rem;color:var(--text2);margin-bottom:.5rem">Preparation Progress</div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Mathematics</span><span style="color:var(--accent)">78%</span></div>
+            <div class="progress-wrap"><div class="progress-bar prog-purple" style="width:78%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem;margin-top:.6rem"><span>Physics</span><span style="color:var(--accent3)">65%</span></div>
+            <div class="progress-wrap"><div class="progress-bar prog-green" style="width:65%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem;margin-top:.6rem"><span>Chemistry</span><span style="color:var(--accent4)">55%</span></div>
+            <div class="progress-wrap"><div class="progress-bar prog-yellow" style="width:55%"></div></div>
+          </div>
+        </div>
+
+        <!-- Study Music Player -->
+        <div style="margin-bottom:1.25rem">
+          <div class="section-header"><div class="section-title">🎵 Study Music</div></div>
+          <div class="music-bar">
+            <span style="font-size:1.8rem">🎵</span>
+            <div class="music-info">
+              <div class="music-title" id="musicTitle">Lo-fi Hip Hop — Focus Beats</div>
+              <div class="music-artist">ChilledCow · Now Playing</div>
+            </div>
+            <div class="music-controls">
+              <div class="music-btn" onclick="prevTrack()">⏮</div>
+              <div class="music-btn play" id="playBtn" onclick="toggleMusic()">▶</div>
+              <div class="music-btn" onclick="nextTrack()">⏭</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Study Group -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 Active Study Room</div>
+            <span class="tag tag-green">🔴 Live</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.8rem">
+            <div style="font-size:2rem">📖</div>
+            <div>
+              <div style="font-weight:600;font-size:.9rem">Physics Marathon — JEE 2026</div>
+              <div style="font-size:.78rem;color:var(--text2);margin-top:.2rem">6 students studying now</div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="showToast('Joining study room...','success')">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PLANNER ===== -->
+      <div class="section" id="sec-planner">
+        <div class="page-header">
+          <div class="page-title">📅 Study Planner</div>
+          <div class="page-subtitle">Plan your week, stay ahead of deadlines</div>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-week')">Week View</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-calendar')">Calendar</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-smart')">Smart Schedule</button>
+        </div>
+
+        <div id="tab-week">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;gap:.6rem">
+            <button class="btn btn-outline btn-sm">← Prev</button>
+            <button class="btn btn-outline btn-sm">Mar 25 – Mar 31</button>
+            <button class="btn btn-outline btn-sm">Next →</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('addEventModal')">+ Add Event</button>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📌 Monday, Mar 25</div></div>
+              <div class="schedule-row"><div class="schedule-time">8:00</div><div class="schedule-block">Mathematics — Differential Equations</div></div>
+              <div class="schedule-row"><div class="schedule-time">11:00</div><div class="schedule-block green">Physics — Optics Revision</div></div>
+              <div class="schedule-row" style="border:none"><div class="schedule-time">3:00</div><div class="schedule-block yellow">Chemistry — Mock Test</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📌 Tuesday, Mar 26</div></div>
+              <div class="schedule-row"><div class="schedule-time">9:00</div><div class="schedule-block red">Biology — Genetics</div></div>
+              <div class="schedule-row"><div class="schedule-time">1:00</div><div class="schedule-block">English — Prose Analysis</div></div>
+              <div class="schedule-row" style="border:none"><div class="schedule-time">5:00</div><div class="schedule-block green">Physics — Practice Problems</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📌 Wednesday, Mar 27</div></div>
+              <div class="schedule-row"><div class="schedule-time">7:00</div><div class="schedule-block">Mathematics — Integration</div></div>
+              <div class="schedule-row"><div class="schedule-time">10:00</div><div class="schedule-block yellow">Chemistry — Electrochemistry</div></div>
+              <div class="schedule-row" style="border:none"><div class="schedule-time">4:00</div><div class="schedule-block red">Biology — Revision</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📌 Thursday, Mar 28</div></div>
+              <div class="schedule-row"><div class="schedule-time">8:00</div><div class="schedule-block green">Full Mock Test</div></div>
+              <div class="schedule-row" style="border:none"><div class="schedule-time">2:00</div><div class="schedule-block">Test Analysis + Weak Areas</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-calendar" style="display:none">
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+              <button class="btn btn-ghost btn-sm">←</button>
+              <div style="font-family:'Syne',sans-serif;font-weight:700">March 2026</div>
+              <button class="btn btn-ghost btn-sm">→</button>
+            </div>
+            <div class="cal-grid" style="margin-bottom:.4rem">
+              <div class="cal-header-day">Sun</div><div class="cal-header-day">Mon</div><div class="cal-header-day">Tue</div><div class="cal-header-day">Wed</div><div class="cal-header-day">Thu</div><div class="cal-header-day">Fri</div><div class="cal-header-day">Sat</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </div>
+
+        <div id="tab-smart" style="display:none">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🤖 Smart Timetable Generator</div></div>
+            <div style="font-size:.85rem;color:var(--text2);margin-bottom:1rem">Tell us your goals and we'll auto-create your perfect study schedule.</div>
+            <div class="grid-2">
+              <div class="form-row"><label class="form-label">Daily Study Hours</label><input class="form-input" type="number" value="6" min="1" max="16"></div>
+              <div class="form-row"><label class="form-label">Weak Subject</label><select class="form-input"><option>Chemistry</option><option>Mathematics</option><option>Physics</option><option>Biology</option></select></div>
+              <div class="form-row"><label class="form-label">Exam Date</label><input class="form-input" type="date" value="2026-04-20"></div>
+              <div class="form-row"><label class="form-label">Preferred Start Time</label><input class="form-input" type="time" value="07:00"></div>
+            </div>
+            <button class="btn btn-primary" onclick="generateSchedule()">✨ Generate Smart Schedule</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TASKS ===== -->
+      <div class="section" id="sec-tasks">
+        <div class="page-header">
+          <div class="page-title">✅ Tasks & Goals</div>
+          <div class="page-subtitle">Stay on top of assignments, revisions and exams</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.25rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="openModal('addTaskModal')">+ Add Task</button>
+          <button class="btn btn-outline" onclick="filterTasks('all')">All</button>
+          <button class="btn btn-outline" onclick="filterTasks('high')">🔴 High</button>
+          <button class="btn btn-outline" onclick="filterTasks('medium')">🟡 Medium</button>
+          <button class="btn btn-outline" onclick="filterTasks('low')">🟢 Low</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="section-header" style="margin-bottom:.75rem">
+              <div class="section-title">📋 Tasks (Today)</div>
+              <span class="tag tag-red">3 pending</span>
+            </div>
+            <div id="taskList"></div>
+          </div>
+          <div>
+            <div class="section-header" style="margin-bottom:.75rem">
+              <div class="section-title">🎯 Goals</div>
+              <button class="btn btn-sm btn-outline" onclick="openModal('addGoalModal')">+ Goal</button>
+            </div>
+            <div class="card" style="margin-bottom:.75rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+                <div style="font-size:.88rem;font-weight:600">Study 6 hrs/day</div>
+                <span class="tag tag-green">75%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar prog-green" style="width:75%"></div></div>
+              <div style="font-size:.75rem;color:var(--text2);margin-top:.5rem">4.5h / 6h today</div>
+            </div>
+            <div class="card" style="margin-bottom:.75rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+                <div style="font-size:.88rem;font-weight:600">Complete 10 chapters/week</div>
+                <span class="tag tag-purple">60%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar prog-purple" style="width:60%"></div></div>
+              <div style="font-size:.75rem;color:var(--text2);margin-top:.5rem">6 / 10 chapters</div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+                <div style="font-size:.88rem;font-weight:600">Solve 50 practice problems</div>
+                <span class="tag tag-yellow">44%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar prog-yellow" style="width:44%"></div></div>
+              <div style="font-size:.75rem;color:var(--text2);margin-top:.5rem">22 / 50 problems</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TIMER ===== -->
+      <div class="section" id="sec-timer">
+        <div class="page-header">
+          <div class="page-title">⏱️ Focus Timer</div>
+          <div class="page-subtitle">Boost productivity with Pomodoro & focus sessions</div>
+        </div>
+        <div class="grid-2">
+          <div class="card" style="text-align:center">
+            <div class="tab-row" style="margin-bottom:1.5rem">
+              <button class="tab-btn active" id="pomBtn" onclick="setTimerMode('pomodoro')">Pomodoro</button>
+              <button class="tab-btn" id="shortBtn" onclick="setTimerMode('short')">Short Break</button>
+              <button class="tab-btn" id="longBtn" onclick="setTimerMode('long')">Long Break</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg class="timer-svg" width="220" height="220" viewBox="0 0 220 220">
+                <circle class="timer-track" cx="110" cy="110" r="98"/>
+                <circle class="timer-progress" id="timerCircle" cx="110" cy="110" r="98"
+                  stroke="url(#timerGrad)"
+                  stroke-dasharray="615.75"
+                  stroke-dashoffset="0"/>
+                <defs>
+                  <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6c63ff"/>
+                    <stop offset="100%" stop-color="#43e97b"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="timer-text">
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-mode" id="timerModeLabel">FOCUS</div>
+                <div style="font-size:.75rem;color:var(--text3);margin-top:.3rem">Session <span id="pomSession">1</span>/4</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn btn-outline" onclick="resetTimer()">↺ Reset</button>
+              <button class="btn btn-primary" id="timerStartBtn" onclick="toggleTimer()" style="min-width:100px">▶ Start</button>
+              <button class="btn btn-outline" onclick="skipTimer()">Skip ⏭</button>
+            </div>
+
+            <div style="margin-top:1.5rem;font-size:.82rem;color:var(--text2)">
+              Total focus today: <strong id="totalFocusDisplay" style="color:var(--accent)">0m</strong>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:1rem">
+              <div class="card-header"><div class="card-title">🎯 Focus Mode</div></div>
+              <div style="font-size:.85rem;color:var(--text2);margin-bottom:1rem">Block all distractions and enter deep work mode.</div>
+              <button class="btn btn-primary" onclick="toggleFocus()">🎯 Enter Focus Mode</button>
+            </div>
+
+            <div class="card" style="margin-bottom:1rem">
+              <div class="card-header"><div class="card-title">⚙️ Timer Settings</div></div>
+              <div class="form-row"><label class="form-label">Focus Duration (min)</label><input class="form-input" type="number" id="customPomodoro" value="25" min="1" max="120" onchange="updateTimerSettings()"></div>
+              <div class="form-row"><label class="form-label">Short Break (min)</label><input class="form-input" type="number" id="customShort" value="5" min="1" max="30" onchange="updateTimerSettings()"></div>
+              <div class="form-row" style="margin-bottom:0"><label class="form-label">Long Break (min)</label><input class="form-input" type="number" id="customLong" value="15" min="1" max="60" onchange="updateTimerSettings()"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">📊 Session Stats</div></div>
+              <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:.83rem;color:var(--text2)">Sessions Completed</span>
+                <span style="font-weight:700;font-size:.83rem" id="sessCompleted">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:.83rem;color:var(--text2)">Total Focus Time</span>
+                <span style="font-weight:700;font-size:.83rem" id="totalFocusStat">0m</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:.5rem 0">
+                <span style="font-size:.83rem;color:var(--text2)">Today's Goal</span>
+                <span style="font-weight:700;font-size:.83rem;color:var(--accent3)">60% done</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== NOTES ===== -->
+      <div class="section" id="sec-notes">
+        <div class="page-header">
+          <div class="page-title">📁 Notes & Resources</div>
+          <div class="page-subtitle">All your study materials in one place</div>
+        </div>
+        <div style="display:flex;gap:.8rem;margin-bottom:1.25rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="openModal('uploadModal')">📤 Upload Note</button>
+          <button class="btn btn-outline">🔖 Bookmarked</button>
+          <div style="margin-left:auto;display:flex;gap:.6rem">
+            <button class="btn btn-ghost btn-sm">All Subjects ▾</button>
+          </div>
+        </div>
+        <div class="grid-3" id="notesGrid"></div>
+      </div>
+
+      <!-- ===== GROUPS ===== -->
+      <div class="section" id="sec-groups">
+        <div class="page-header">
+          <div class="page-title">👥 Study Groups</div>
+          <div class="page-subtitle">Study smarter with peers</div>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-groups')">My Groups</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-buddies')">Study Buddies</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-rooms')">Live Rooms</button>
+        </div>
+
+        <div id="tab-groups">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+            <button class="btn btn-primary" onclick="openModal('createGroupModal')">+ Create Group</button>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:flex;gap:.8rem;align-items:flex-start">
+                <div style="font-size:2rem">⚛️</div>
+                <div style="flex:1">
+                  <div style="font-weight:700;font-size:.95rem">JEE Physics Warriors</div>
+                  <div style="font-size:.78rem;color:var(--text2);margin:.2rem 0">8 members · Active 2h ago</div>
+                  <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                    <span class="tag tag-purple">Physics</span>
+                    <span class="tag tag-green">JEE</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:.6rem;margin-top:1rem">
+                <button class="btn btn-primary btn-sm" onclick="showSection('chat',document.querySelector('[onclick*=chat]'))">💬 Chat</button>
+                <button class="btn btn-outline btn-sm">📌 Notes</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;gap:.8rem;align-items:flex-start">
+                <div style="font-size:2rem">🧪</div>
+                <div style="flex:1">
+                  <div style="font-weight:700;font-size:.95rem">Chemistry Study Circle</div>
+                  <div style="font-size:.78rem;color:var(--text2);margin:.2rem 0">12 members · Active 30m ago</div>
+                  <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                    <span class="tag tag-red">Chemistry</span>
+                    <span class="tag tag-yellow">Organic</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:.6rem;margin-top:1rem">
+                <button class="btn btn-primary btn-sm" onclick="showSection('chat',document.querySelector('[onclick*=chat]'))">💬 Chat</button>
+                <button class="btn btn-outline btn-sm">📌 Notes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-buddies" style="display:none">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+            <button class="btn btn-primary" onclick="openModal('addBuddyModal')">+ Add Buddy</button>
+          </div>
+          <div id="buddyList"></div>
+        </div>
+
+        <div id="tab-rooms" style="display:none">
+          <div class="grid-2">
+            <div class="card" style="border-color:rgba(67,233,123,.4)">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+                <div><div style="font-weight:700;font-size:.95rem">📖 Physics Marathon</div><div style="font-size:.78rem;color:var(--text2)">JEE 2026 · Wave Motion</div></div>
+                <span class="tag tag-green">🔴 LIVE</span>
+              </div>
+              <div style="display:flex;gap:.4rem;margin-bottom:.9rem">
+                <div class="buddy-avatar" style="background:linear-gradient(135deg,#6c63ff,#9c8bff);width:28px;height:28px;font-size:.7rem">AS</div>
+                <div class="buddy-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ffd93d);width:28px;height:28px;font-size:.7rem">RK</div>
+                <div class="buddy-avatar" style="background:linear-gradient(135deg,#43e97b,#22c55e);width:28px;height:28px;font-size:.7rem">PM</div>
+                <div style="width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--text2)">+3</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="showToast('Joining Physics Marathon...','success')">Join Room</button>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+                <div><div style="font-weight:700;font-size:.95rem">📐 Maths Problem Solving</div><div style="font-size:.78rem;color:var(--text2)">Integration & Limits</div></div>
+                <span class="tag tag-purple">3 online</span>
+              </div>
+              <div style="display:flex;gap:.4rem;margin-bottom:.9rem">
+                <div class="buddy-avatar" style="background:linear-gradient(135deg,#ffd93d,#ff9800);width:28px;height:28px;font-size:.7rem">VP</div>
+                <div class="buddy-avatar" style="background:linear-gradient(135deg,#6c63ff,#9c8bff);width:28px;height:28px;font-size:.7rem">SL</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Joining Maths room...','success')">Join Room</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CHAT ===== -->
+      <div class="section" id="sec-chat">
+        <div class="page-header">
+          <div class="page-title">💬 Chat</div>
+          <div class="page-subtitle">Study together, stay connected</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:.8rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem">Conversations</div>
+            <div class="buddy-card" style="border-color:var(--accent);cursor:pointer">
+              <div class="buddy-avatar" style="background:linear-gradient(135deg,#6c63ff,#9c8bff)">RK</div>
+              <div class="buddy-info">
+                <div class="buddy-name">Rahul Kumar</div>
+                <div class="buddy-status">Let's study together! 📚</div>
+              </div>
+              <div class="online-dot"></div>
+            </div>
+            <div class="buddy-card" style="cursor:pointer">
+              <div class="buddy-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ffd93d)">PM</div>
+              <div class="buddy-info">
+                <div class="buddy-name">Priya Mehta</div>
+                <div class="buddy-status">Shared Chem notes</div>
+              </div>
+            </div>
+            <div class="buddy-card" style="cursor:pointer">
+              <div class="buddy-avatar" style="background:linear-gradient(135deg,#43e97b,#22c55e)">⚛️</div>
+              <div class="buddy-info">
+                <div class="buddy-name">JEE Physics Warriors</div>
+                <div class="buddy-status">8 members</div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-wrap">
+            <div style="padding:.75rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem">
+              <div class="buddy-avatar" style="background:linear-gradient(135deg,#6c63ff,#9c8bff);width:32px;height:32px;font-size:.75rem">RK</div>
+              <div>
+                <div style="font-size:.85rem;font-weight:600">Rahul Kumar</div>
+                <div style="font-size:.72rem;color:var(--accent3)">● Online</div>
+              </div>
+            </div>
+            <div class="chat-msgs" id="chatMsgs">
+              <div class="msg them"><div class="msg-bubble">Hey! Are you done with the optics chapter?</div><div class="msg-time">2:30 PM</div></div>
+              <div class="msg me"><div class="msg-bubble">Almost! Just the lens formula section left 😅</div><div class="msg-time">2:32 PM</div></div>
+              <div class="msg them"><div class="msg-bubble">Want to do a quick quiz together at 4PM?</div><div class="msg-time">2:33 PM</div></div>
+              <div class="msg me"><div class="msg-bubble">Sure! I'll set a reminder 🔔</div><div class="msg-time">2:35 PM</div></div>
+            </div>
+            <div class="chat-input-row">
+              <input class="chat-input" id="chatInput" placeholder="Type a message..." onkeydown="chatEnter(event)">
+              <button class="btn btn-primary btn-sm" onclick="sendChatMsg()">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ANALYTICS ===== -->
+      <div class="section" id="sec-analytics">
+        <div class="page-header">
+          <div class="page-title">📊 Analytics</div>
+          <div class="page-subtitle">Track your progress, identify patterns</div>
+        </div>
+        <div class="grid-4" style="margin-bottom:1.25rem">
+          <div class="stat-card"><div class="stat-value">32.5h</div><div class="stat-label">This Week</div><div class="stat-change pos">↑ +4.5h</div></div>
+          <div class="stat-card"><div class="stat-value" style="color:var(--accent3)">87%</div><div class="stat-label">Task Completion</div><div class="stat-change pos">↑ +7%</div></div>
+          <div class="stat-card"><div class="stat-value" style="color:var(--accent4)">🔥12</div><div class="stat-label">Day Streak</div><div class="stat-change pos">Best: 21</div></div>
+          <div class="stat-card"><div class="stat-value" style="color:var(--accent2)">3.2</div><div class="stat-label">Avg Hrs/Day</div><div class="stat-change neg">↓ -0.5h</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">📈 Weekly Study Hours</div></div>
+            <div class="chart-bar-wrap" id="weekChart"></div>
+            <div class="chart-labels">
+              <div class="chart-label">Mon</div><div class="chart-label">Tue</div>
+              <div class="chart-label">Wed</div><div class="chart-label">Thu</div>
+              <div class="chart-label">Fri</div><div class="chart-label">Sat</div>
+              <div class="chart-label">Sun</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">📚 Subject-wise Performance</div></div>
+            <div id="subjectPerf"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1.25rem">
+          <div class="card-header"><div class="card-title">🔥 Activity Heatmap (Last 3 Months)</div></div>
+          <div class="heatmap" id="heatmap"></div>
+          <div style="display:flex;gap:.5rem;margin-top:.75rem;align-items:center;font-size:.73rem;color:var(--text2)">
+            <span>Less</span>
+            <div class="hm-cell"></div><div class="hm-cell lv1"></div><div class="hm-cell lv2"></div><div class="hm-cell lv3"></div><div class="hm-cell lv4"></div>
+            <span>More</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== GAMIFICATION ===== -->
+      <div class="section" id="sec-gamification">
+        <div class="page-header">
+          <div class="page-title">🏆 Achievements</div>
+          <div class="page-subtitle">Level up your learning journey</div>
+        </div>
+
+        <!-- XP bar -->
+        <div class="card" style="margin-bottom:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem">Level 7 · Scholar</div>
+              <div style="font-size:.8rem;color:var(--text2)">840 / 1000 XP to Level 8</div>
+            </div>
+            <div style="font-size:2.5rem">🧑‍🎓</div>
+          </div>
+          <div class="progress-wrap" style="height:12px"><div class="progress-bar prog-purple" style="width:84%"></div></div>
+        </div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-badges')">Badges</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-leaderboard')">Leaderboard</button>
+        </div>
+
+        <div id="tab-badges">
+          <div class="badge-grid" id="badgeGrid"></div>
+        </div>
+
+        <div id="tab-leaderboard" style="display:none">
+          <div id="leaderboard"></div>
+        </div>
+      </div>
+
+      <!-- ===== AI BUDDY ===== -->
+      <div class="section" id="sec-ai">
+        <div class="page-header">
+          <div class="page-title">🤖 AI Study Buddy</div>
+          <div class="page-subtitle">Powered by Claude — ask anything, get smart help instantly</div>
+        </div>
+        <div class="grid-2">
+          <div class="card" style="display:flex;flex-direction:column;height:500px">
+            <div id="aiMessages" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem;padding:.5rem">
+              <div class="ai-msg bot">👋 Hi! I'm your AI Study Buddy. I can help with:<br>• Explaining tough concepts<br>• Quiz you on any topic<br>• Create revision plans<br>• Answer quick doubts<br><br>What would you like to study today?</div>
+            </div>
+            <div style="padding:.75rem 0 0;border-top:1px solid var(--border);margin-top:.75rem;display:flex;gap:.6rem">
+              <input class="chat-input" id="aiInput" placeholder="Ask me anything..." onkeydown="aiEnter(event)" style="flex:1">
+              <button class="btn btn-primary btn-sm" onclick="sendAiMsg()">Ask</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:1rem">
+              <div class="card-header"><div class="card-title">💡 Quick Prompts</div></div>
+              <div style="display:flex;flex-direction:column;gap:.5rem">
+                <button class="btn btn-outline btn-sm" onclick="quickPrompt('Explain Newton\\'s laws of motion simply')">⚡ Explain Newton's Laws</button>
+                <button class="btn btn-outline btn-sm" onclick="quickPrompt('Quiz me on Organic Chemistry')">🧪 Quiz me on Organic Chem</button>
+                <button class="btn btn-outline btn-sm" onclick="quickPrompt('Create a 3-day revision plan for Calculus')">📅 Make revision plan</button>
+                <button class="btn btn-outline btn-sm" onclick="quickPrompt('What are my weak areas based on performance?')">🎯 Identify weak areas</button>
+                <button class="btn btn-outline btn-sm" onclick="quickPrompt('Give me 5 tips to improve focus')">🧠 Focus improvement tips</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">🎙️ Voice Input</div></div>
+              <div style="font-size:.83rem;color:var(--text2);margin-bottom:.75rem">Speak your question or task</div>
+              <button class="btn btn-outline" id="voiceBtn" onclick="toggleVoice()">🎙️ Hold to Speak</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Bottom Nav (mobile) -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bn-item active" onclick="showSection('home',this);updateBottomNav(this)"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+    <div class="bn-item" onclick="showSection('tasks',this);updateBottomNav(this)"><div class="bn-icon">✅</div><div class="bn-label">Tasks</div></div>
+    <div class="bn-item" onclick="showSection('timer',this);updateBottomNav(this)"><div class="bn-icon">⏱️</div><div class="bn-label">Timer</div></div>
+    <div class="bn-item" onclick="showSection('groups',this);updateBottomNav(this)"><div class="bn-icon">👥</div><div class="bn-label">Groups</div></div>
+    <div class="bn-item" onclick="showSection('ai',this);updateBottomNav(this)"><div class="bn-icon">🤖</div><div class="bn-label">AI</div></div>
+  </div>
+</nav>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="addTaskModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">✅ Add New Task</div><span class="modal-close" onclick="closeModal('addTaskModal')">✕</span></div>
+    <div class="form-row"><label class="form-label">Task Title</label><input class="form-input" id="newTaskTitle" placeholder="e.g. Revise Chapter 5 – Integration"></div>
+    <div class="form-row"><label class="form-label">Subject</label><select class="form-input" id="newTaskSubject"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>English</option></select></div>
+    <div class="grid-2" style="gap:.8rem">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Priority</label><select class="form-input" id="newTaskPriority"><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Due Date</label><input class="form-input" type="date" id="newTaskDate"></div>
+    </div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-ghost" onclick="closeModal('addTaskModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addEventModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📅 Add Schedule Event</div><span class="modal-close" onclick="closeModal('addEventModal')">✕</span></div>
+    <div class="form-row"><label class="form-label">Event Title</label><input class="form-input" placeholder="e.g. Physics – Wave Motion"></div>
+    <div class="grid-2" style="gap:.8rem">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Time</label><input class="form-input" type="time"></div>
+    </div>
+    <div class="form-row" style="margin-top:1rem"><label class="form-label">Subject / Color</label><select class="form-input"><option>📚 Mathematics (Purple)</option><option>⚡ Physics (Green)</option><option>🧪 Chemistry (Yellow)</option><option>🧬 Biology (Red)</option></select></div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-ghost" onclick="closeModal('addEventModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addEventModal');showToast('Event added to schedule!','success')">Add Event</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📤 Upload Note / Resource</div><span class="modal-close" onclick="closeModal('uploadModal')">✕</span></div>
+    <div style="border:2px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;margin-bottom:1rem;cursor:pointer;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:.5rem">📄</div>
+      <div style="font-size:.88rem;font-weight:600;margin-bottom:.25rem">Drop files here</div>
+      <div style="font-size:.78rem;color:var(--text2)">PDF, images, docs up to 50MB</div>
+    </div>
+    <div class="form-row"><label class="form-label">Note Title</label><input class="form-input" placeholder="e.g. Organic Chemistry – Reactions"></div>
+    <div class="form-row"><label class="form-label">Subject</label><select class="form-input"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-ghost" onclick="closeModal('uploadModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="uploadNote()">Upload</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="createGroupModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">👥 Create Study Group</div><span class="modal-close" onclick="closeModal('createGroupModal')">✕</span></div>
+    <div class="form-row"><label class="form-label">Group Name</label><input class="form-input" placeholder="e.g. JEE Toppers 2026"></div>
+    <div class="form-row"><label class="form-label">Subject Focus</label><select class="form-input"><option>All Subjects</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option></select></div>
+    <div class="form-row"><label class="form-label">Invite Friends (email)</label><input class="form-input" placeholder="friend@email.com"></div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-ghost" onclick="closeModal('createGroupModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('createGroupModal');showToast('Study group created!','success')">Create Group</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addBuddyModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🤝 Add Study Buddy</div><span class="modal-close" onclick="closeModal('addBuddyModal')">✕</span></div>
+    <div class="form-row"><label class="form-label">Search by Name or Email</label><input class="form-input" placeholder="e.g. priya@email.com"></div>
+    <div style="background:var(--surface2);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <div class="buddy-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ffd93d)">SM</div>
+        <div style="flex:1"><div style="font-size:.88rem;font-weight:600">Sneha Mishra</div><div style="font-size:.75rem;color:var(--text2)">Class 12 · CBSE</div></div>
+        <button class="btn btn-primary btn-sm" onclick="closeModal('addBuddyModal');showToast('Friend request sent!','success')">Add</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('addBuddyModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addGoalModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🎯 Set New Goal</div><span class="modal-close" onclick="closeModal('addGoalModal')">✕</span></div>
+    <div class="form-row"><label class="form-label">Goal Description</label><input class="form-input" placeholder="e.g. Study 8 hours daily"></div>
+    <div class="grid-2" style="gap:.8rem">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Target Value</label><input class="form-input" type="number" placeholder="8"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Unit</label><select class="form-input"><option>hours/day</option><option>chapters/week</option><option>problems/day</option><option>pages/day</option></select></div>
+    </div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-ghost" onclick="closeModal('addGoalModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addGoalModal');showToast('Goal set! You\\'ve got this! 🚀','success')">Set Goal</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ——— STATE ———
+let timerInterval = null, focusInterval = null;
+let timerSeconds = 25*60, timerRunning = false;
+let timerMode = 'pomodoro';
+let totalFocusMinutes = 0, sessCompleted = 0;
+let pomSession = 1;
+let timerSettings = { pomodoro: 25, short: 5, long: 15 };
+let isLightMode = false;
+let musicPlaying = false;
+let musicIdx = 0;
+const tracks = ['Lo-fi Hip Hop — Focus Beats','Study Chill Vibes','Deep Focus Instrumentals','Piano Study Music','Ambient Work Flow'];
+
+// ——— TASKS DATA ———
+let tasks = [
+  {id:1,title:'Revise Calculus Ch.5 – Integration',subject:'Mathematics',priority:'high',date:'2026-03-25',done:false},
+  {id:2,title:'Complete Organic Chemistry worksheet',subject:'Chemistry',priority:'high',date:'2026-03-25',done:false},
+  {id:3,title:'Read Wave Motion – Physics',subject:'Physics',priority:'medium',date:'2026-03-25',done:true},
+  {id:4,title:'Biology – Cell Division notes',subject:'Biology',priority:'medium',date:'2026-03-26',done:false},
+  {id:5,title:'English Essay draft',subject:'English',priority:'low',date:'2026-03-26',done:true},
+];
+
+// ——— NOTES DATA ———
+const notes = [
+  {icon:'📐',name:'Calculus – Integration Methods',subject:'Mathematics',size:'2.4 MB',date:'Mar 22'},
+  {icon:'⚡',name:'Wave Optics Summary',subject:'Physics',size:'1.8 MB',date:'Mar 20'},
+  {icon:'🧪',name:'Organic Chemistry – Reactions',subject:'Chemistry',size:'3.1 MB',date:'Mar 18'},
+  {icon:'🧬',name:'Cell Division Diagrams',subject:'Biology',size:'2.2 MB',date:'Mar 15'},
+  {icon:'📝',name:'English Literature Notes',subject:'English',size:'0.9 MB',date:'Mar 12'},
+  {icon:'📊',name:'Mock Test Analysis – Feb',subject:'All',size:'1.5 MB',date:'Mar 1'},
+];
+
+// ——— BUDDIES ———
+const buddies = [
+  {initials:'RK',name:'Rahul Kumar',status:'Studying Physics',color:'linear-gradient(135deg,#6c63ff,#9c8bff)',online:true,pts:920},
+  {initials:'PM',name:'Priya Mehta',status:'Revising Chemistry',color:'linear-gradient(135deg,#ff6b6b,#ffd93d)',online:true,pts:875},
+  {initials:'VP',name:'Vivek Patel',status:'Online 1h ago',color:'linear-gradient(135deg,#ffd93d,#ff9800)',online:false,pts:760},
+  {initials:'SL',name:'Sneha Lal',status:'Studying Maths',color:'linear-gradient(135deg,#43e97b,#22c55e)',online:true,pts:840},
+];
+
+// ——— BADGES ———
+const badges = [
+  {icon:'🔥',name:'7-Day Streak',earned:true},{icon:'⚡',name:'Speed Learner',earned:true},
+  {icon:'🏆',name:'Top Scholar',earned:true},{icon:'📚',name:'Bookworm',earned:true},
+  {icon:'🌟',name:'Star Student',earned:true},{icon:'🎯',name:'Goal Crusher',earned:false},
+  {icon:'🤝',name:'Team Player',earned:false},{icon:'💯',name:'Perfect Week',earned:false},
+  {icon:'🚀',name:'Rocket Learner',earned:false},{icon:'🌙',name:'Night Owl',earned:false},
+  {icon:'☀️',name:'Early Bird',earned:true},{icon:'🧠',name:'Brain Master',earned:false},
+];
+
+// ——— LEADERBOARD ———
+const leaderboard = [
+  {rank:1,name:'Rahul Kumar',pts:920,initials:'RK',color:'linear-gradient(135deg,#6c63ff,#9c8bff)',me:false},
+  {rank:2,name:'Priya Mehta',pts:875,initials:'PM',color:'linear-gradient(135deg,#ff6b6b,#ffd93d)',me:false},
+  {rank:3,name:'Aryan Sharma',pts:840,initials:'AS',color:'linear-gradient(135deg,#43e97b,#22c55e)',me:true},
+  {rank:4,name:'Sneha Lal',pts:840,initials:'SL',color:'linear-gradient(135deg,#ffd93d,#ff9800)',me:false},
+  {rank:5,name:'Vivek Patel',pts:760,initials:'VP',color:'linear-gradient(135deg,#9c8bff,#6c63ff)',me:false},
+];
+
+// ——— AI RESPONSES ———
+const aiResponses = {
+  default: "That's a great question! Let me help you with that. Based on your study patterns, I'd suggest breaking this topic into smaller chunks and using active recall techniques. Would you like me to create a quick quiz or explain a specific concept?",
+  "newton": "Newton's Laws of Motion:\n\n1️⃣ **First Law (Inertia):** An object stays at rest or in motion unless acted upon by an external force.\n\n2️⃣ **Second Law (F=ma):** Force equals mass times acceleration. The greater the force, the greater the acceleration.\n\n3️⃣ **Third Law (Action-Reaction):** For every action, there's an equal and opposite reaction.\n\nWant me to quiz you on these? 🎯",
+  "quiz": "Let's start your Chemistry quiz! 🧪\n\nQ1: What is the IUPAC name of CH₃-CH₂-OH?\n\nA) Methanol\nB) Ethanol ✓\nC) Propanol\nD) Butanol\n\nType your answer or say 'next' for another question!",
+  "revision": "Here's your 3-day Calculus Revision Plan:\n\n📅 Day 1: Limits & Continuity\n• 2hrs: Theory review\n• 1hr: Practice problems (25 Qs)\n\n📅 Day 2: Differentiation\n• 2hrs: Rules & applications\n• 1hr: Mock test (20 Qs)\n\n📅 Day 3: Integration\n• 2hrs: Methods (substitution, parts)\n• 1hr: Full chapter test\n\n💡 Tip: Use Pomodoro timer for each session!",
+  "weak": "Based on your performance analytics, your weak areas are:\n\n🔴 Chemistry (55%) — Focus on Organic reactions\n🟡 Physics (65%) — Wave Motion needs revision\n\n📈 Recommended: Spend 40% of study time on Chemistry this week. I've updated your smart schedule!",
+  "focus": "5 Top Focus Tips for Students:\n\n🧠 1. Use Pomodoro (25min work + 5min break)\n📵 2. Phone in another room\n🎵 3. Lo-fi music masks distractions\n💧 4. Stay hydrated — brain needs water!\n✅ 5. Write your top 3 goals before studying\n\nWant me to set up a focus session now?",
+};
+
+// ——— INIT ———
+document.addEventListener('DOMContentLoaded', () => {
+  renderTasks(); renderNotes(); renderBuddies(); renderBadges(); renderLeaderboard();
+  renderAnalytics(); renderHeatmap(); buildCalendar(); startCountdown();
+  updateTaskBadge();
+});
+
+// ——— NAVIGATION ———
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  const titles = {home:'Dashboard',planner:'Study Planner',tasks:'Tasks & Goals',timer:'Focus Timer',notes:'Notes & Resources',groups:'Study Groups',chat:'Chat',analytics:'Analytics',gamification:'Achievements',ai:'AI Study Buddy'};
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+  // sidebar
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el && el.classList && el.classList.contains('nav-item')) el.classList.add('active');
+}
+function updateBottomNav(el) {
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function switchTab(btn, tabId) {
+  const parent = btn.closest('.tab-row');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // find siblings
+  const section = btn.closest('.section') || btn.closest('.card') || document;
+  section.querySelectorAll('[id^="tab-"]').forEach(t => {
+    if(!t.closest('.tab-row')) t.style.display = 'none';
+  });
+  const target = document.getElementById(tabId);
+  if(target) target.style.display = 'block';
+}
+
+// ——— TASKS ———
+function renderTasks(filter='all') {
+  const list = document.getElementById('taskList');
+  if(!list) return;
+  const filtered = filter === 'all' ? tasks : tasks.filter(t => t.priority === filter);
+  list.innerHTML = filtered.map(t => `
+    <div class="task-item">
+      <div class="task-pri pri-${t.priority}"></div>
+      <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+      <div class="task-info">
+        <div class="task-title ${t.done?'done-text':''}">${t.title}</div>
+        <div class="task-meta"><span>${t.subject}</span><span>${t.date}</span></div>
+      </div>
+      <span class="tag tag-${t.priority==='high'?'red':t.priority==='medium'?'yellow':'green'}">${t.priority}</span>
+    </div>
+  `).join('');
+}
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+  renderTasks(); updateTaskBadge();
+  showToast(tasks.find(t=>t.id===id).done ? '✅ Task completed! +10 XP' : 'Task reopened', 'success');
+}
+function filterTasks(f) { renderTasks(f); }
+function updateTaskBadge() {
+  const pending = tasks.filter(t => !t.done).length;
+  const badge = document.getElementById('taskBadge');
+  if(badge) { badge.textContent = pending; badge.style.display = pending ? '' : 'none'; }
+}
+function addTask() {
+  const title = document.getElementById('newTaskTitle').value.trim();
+  if(!title) { showToast('Please enter a task title','error'); return; }
+  tasks.push({ id: Date.now(), title, subject: document.getElementById('newTaskSubject').value, priority: document.getElementById('newTaskPriority').value, date: document.getElementById('newTaskDate').value || '2026-03-25', done: false });
+  renderTasks(); updateTaskBadge(); closeModal('addTaskModal');
+  showToast('Task added! 💪', 'success');
+}
+
+// ——— NOTES ———
+function renderNotes() {
+  const grid = document.getElementById('notesGrid');
+  if(!grid) return;
+  grid.innerHTML = notes.map(n => `
+    <div class="note-card" onclick="showToast('Opening ${n.name}...','success')">
+      <div class="note-icon">${n.icon}</div>
+      <div class="note-name">${n.name}</div>
+      <div class="note-meta">${n.subject} · ${n.size} · ${n.date}</div>
+      <div style="display:flex;gap:.4rem;margin-top:.6rem">
+        <span class="tag tag-purple" style="font-size:.68rem">${n.subject}</span>
+      </div>
+    </div>
+  `).join('');
+}
+function uploadNote() {
+  notes.unshift({icon:'📄',name:'New Note',subject:document.querySelector('#uploadModal select').value,size:'—',date:'Today'});
+  renderNotes(); closeModal('uploadModal');
+  showToast('Note uploaded successfully!','success');
+}
+
+// ——— BUDDIES ———
+function renderBuddies() {
+  const list = document.getElementById('buddyList');
+  if(!list) return;
+  list.innerHTML = buddies.map(b => `
+    <div class="buddy-card">
+      <div class="buddy-avatar" style="background:${b.color}">${b.initials}</div>
+      <div class="buddy-info">
+        <div class="buddy-name">${b.name}</div>
+        <div class="buddy-status">${b.status}</div>
+      </div>
+      ${b.online ? '<div class="online-dot"></div>' : ''}
+      <button class="btn btn-outline btn-sm" onclick="showSection('chat',document.querySelector('[onclick*=chat]'))">💬</button>
+    </div>
+  `).join('');
+}
+
+// ——— BADGES ———
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  if(!grid) return;
+  grid.innerHTML = badges.map(b => `
+    <div class="badge-item ${b.earned?'earned':'locked'}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      ${b.earned ? '<div style="font-size:.65rem;color:var(--accent4);margin-top:.2rem">Earned ✓</div>' : '<div style="font-size:.65rem;color:var(--text3);margin-top:.2rem">Locked</div>'}
+    </div>
+  `).join('');
+}
+
+// ——— LEADERBOARD ———
+function renderLeaderboard() {
+  const lb = document.getElementById('leaderboard');
+  if(!lb) return;
+  lb.innerHTML = leaderboard.map(p => `
+    <div class="lb-row ${p.me?'me-row':''}">
+      <div class="lb-rank ${p.rank===1?'gold':p.rank===2?'silver':p.rank===3?'bronze':''}">${p.rank===1?'🥇':p.rank===2?'🥈':p.rank===3?'🥉':'#'+p.rank}</div>
+      <div class="buddy-avatar" style="background:${p.color};width:34px;height:34px;font-size:.75rem">${p.initials}</div>
+      <div class="lb-info"><div style="font-size:.85rem;font-weight:600">${p.name}${p.me?' (You)':''}</div></div>
+      <div class="lb-pts">${p.pts} XP</div>
+    </div>
+  `).join('');
+}
+
+// ——— ANALYTICS ———
+function renderAnalytics() {
+  const data = [5.5, 4.0, 6.0, 4.5, 7.0, 3.5, 2.0];
+  const chart = document.getElementById('weekChart');
+  if(!chart) return;
+  const max = Math.max(...data);
+  const colors = ['#6c63ff','#43e97b','#ffd93d','#ff6b6b','#6c63ff','#43e97b','#9c8bff'];
+  chart.innerHTML = data.map((v,i) => `
+    <div class="chart-bar" style="height:${(v/max)*100}%;background:${colors[i]};opacity:.85" data-val="${v}h"
+      onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=.85"></div>
+  `).join('');
+
+  const subj = document.getElementById('subjectPerf');
+  if(!subj) return;
+  const subjects = [{n:'Mathematics',p:78,c:'prog-purple'},{n:'Physics',p:65,c:'prog-green'},{n:'Chemistry',p:55,c:'prog-yellow'},{n:'Biology',p:70,c:'prog-red'},{n:'English',p:82,c:'prog-purple'}];
+  subj.innerHTML = subjects.map(s => `
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.3rem">
+        <span>${s.n}</span><span style="font-weight:700">${s.p}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar ${s.c}" style="width:${s.p}%"></div></div>
+    </div>
+  `).join('');
+}
+
+// ——— HEATMAP ———
+function renderHeatmap() {
+  const hm = document.getElementById('heatmap');
+  if(!hm) return;
+  const levels = [0,0,1,0,2,1,3,4,2,1,0,3,4,3,2,1,0,2,3,4,3,2,1,2,3,4,3,2,4,4,3,2,1,0,1,2,3,4,2,1,0,1,2,3,4,3,2,3,4,4,3,2,1,2,3,4,3,4,4,3,2,1,0,0,1,2,3,4,4,3,2,1,2,3,4,3,2,1,2,3,4,3,4,3];
+  hm.innerHTML = levels.map(l => `<div class="hm-cell ${l>0?'lv'+l:''}"></div>`).join('');
+}
+
+// ——— CALENDAR ———
+function buildCalendar() {
+  const grid = document.getElementById('calGrid');
+  if(!grid) return;
+  const today = 25;
+  const eventDays = [5,10,15,18,20,22,25,27,29];
+  let cells = '';
+  // offset: March 1 2026 = Sunday (0)
+  for(let i=0;i<31;i++) {
+    const d = i+1;
+    const isToday = d === today;
+    const hasEvent = eventDays.includes(d);
+    cells += `<div class="cal-day ${isToday?'today':''} ${hasEvent&&!isToday?'has-event':''}">${d}</div>`;
+  }
+  grid.innerHTML = cells;
+}
+
+// ——— COUNTDOWN ———
+function startCountdown() {
+  const examDate = new Date('2026-04-20T09:00:00');
+  setInterval(() => {
+    const now = new Date();
+    const diff = examDate - now;
+    if(diff < 0) return;
+    const days = Math.floor(diff / 86400000);
+    const hrs = Math.floor((diff % 86400000) / 3600000);
+    const min = Math.floor((diff % 3600000) / 60000);
+    const sec = Math.floor((diff % 60000) / 1000);
+    const setEl = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = String(val).padStart(2,'0'); };
+    setEl('cd-days',days); setEl('cd-hrs',hrs); setEl('cd-min',min); setEl('cd-sec',sec);
+  }, 1000);
+}
+
+// ——— POMODORO ———
+function setTimerMode(mode) {
+  timerMode = mode;
+  resetTimer();
+  document.querySelectorAll('#pomBtn,#shortBtn,#longBtn').forEach(b => b.classList.remove('active'));
+  document.getElementById(mode==='pomodoro'?'pomBtn':mode==='short'?'shortBtn':'longBtn')?.classList.add('active');
+  const labels = {pomodoro:'FOCUS',short:'SHORT BREAK',long:'LONG BREAK'};
+  document.getElementById('timerModeLabel').textContent = labels[mode];
+  const colors = {pomodoro:'url(#timerGrad)',short:'#43e97b',long:'#ffd93d'};
+  document.getElementById('timerCircle').style.stroke = colors[mode];
+}
+function updateTimerSettings() {
+  timerSettings.pomodoro = parseInt(document.getElementById('customPomodoro').value) || 25;
+  timerSettings.short = parseInt(document.getElementById('customShort').value) || 5;
+  timerSettings.long = parseInt(document.getElementById('customLong').value) || 15;
+  resetTimer();
+}
+function getModeSecs() {
+  return timerSettings[timerMode === 'pomodoro' ? 'pomodoro' : timerMode === 'short' ? 'short' : 'long'] * 60;
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false;
+  timerSeconds = getModeSecs();
+  updateTimerDisplay(); updateTimerRing();
+  document.getElementById('timerStartBtn').textContent = '▶ Start';
+}
+function toggleTimer() {
+  if(timerRunning) {
+    clearInterval(timerInterval); timerRunning = false;
+    document.getElementById('timerStartBtn').textContent = '▶ Start';
+  } else {
+    timerRunning = true;
+    document.getElementById('timerStartBtn').textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      if(timerSeconds <= 0) {
+        clearInterval(timerInterval); timerRunning = false;
+        document.getElementById('timerStartBtn').textContent = '▶ Start';
+        if(timerMode === 'pomodoro') {
+          sessCompleted++; totalFocusMinutes += timerSettings.pomodoro;
+          pomSession = (pomSession % 4) + 1;
+          document.getElementById('sessCompleted').textContent = sessCompleted;
+          document.getElementById('totalFocusStat').textContent = totalFocusMinutes + 'm';
+          document.getElementById('totalFocusDisplay').textContent = totalFocusMinutes + 'm';
+          document.getElementById('pomSession').textContent = pomSession;
+          showToast('🎉 Session done! +25 XP earned!', 'success');
+          timerSeconds = 0;
+        }
+      }
+      updateTimerDisplay(); updateTimerRing();
+    }, 1000);
+  }
+}
+function skipTimer() { clearInterval(timerInterval); timerRunning = false; timerSeconds = 0; updateTimerDisplay(); updateTimerRing(); document.getElementById('timerStartBtn').textContent = '▶ Start'; }
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function updateTimerRing() {
+  const total = getModeSecs(), circ = 615.75;
+  const offset = circ - (timerSeconds / total) * circ;
+  document.getElementById('timerCircle').style.strokeDashoffset = offset;
+}
+
+// ——— FOCUS MODE ———
+let focusTimerSecs = 25*60;
+function toggleFocus() {
+  const overlay = document.getElementById('focusOverlay');
+  if(overlay.classList.contains('on')) {
+    overlay.classList.remove('on'); clearInterval(focusInterval);
+    showToast('Focus mode ended. Great work! 💪', 'success');
+  } else {
+    overlay.classList.add('on');
+    focusTimerSecs = timerSettings.pomodoro * 60;
+    focusInterval = setInterval(() => {
+      if(focusTimerSecs > 0) {
+        focusTimerSecs--;
+        const m = Math.floor(focusTimerSecs/60), s = focusTimerSecs%60;
+        const el = document.getElementById('focusTimer');
+        if(el) el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      }
+    }, 1000);
+  }
+}
+
+// ——— SMART SCHEDULE ———
+function generateSchedule() {
+  showToast('🤖 Generating your smart schedule...', 'success');
+  setTimeout(() => showToast('✨ Schedule ready! Check your planner.', 'success'), 1500);
+}
+
+// ——— CHAT ———
+function sendChatMsg() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  const msgs = document.getElementById('chatMsgs');
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  msgs.innerHTML += `<div class="msg me"><div class="msg-bubble">${msg}</div><div class="msg-time">${now}</div></div>`;
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    msgs.innerHTML += `<div class="msg them"><div class="msg-bubble">Got it! 👍 Let's review that topic together.</div><div class="msg-time">${now}</div></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1000);
+}
+function chatEnter(e) { if(e.key==='Enter') sendChatMsg(); }
+
+// ——— AI BUDDY ———
+function sendAiMsg() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  appendAiMsg(msg, 'user');
+  input.value = '';
+  showAiThinking();
+  const lower = msg.toLowerCase();
+  let response = aiResponses.default;
+  if(lower.includes('newton')) response = aiResponses['newton'];
+  else if(lower.includes('quiz') || lower.includes('chemistry')) response = aiResponses['quiz'];
+  else if(lower.includes('revision') || lower.includes('plan') || lower.includes('calculus')) response = aiResponses['revision'];
+  else if(lower.includes('weak') || lower.includes('area')) response = aiResponses['weak'];
+  else if(lower.includes('focus') || lower.includes('tip')) response = aiResponses['focus'];
+  setTimeout(() => { removeAiThinking(); appendAiMsg(response, 'bot'); }, 1200);
+}
+function quickPrompt(prompt) { document.getElementById('aiInput').value = prompt; sendAiMsg(); }
+function aiEnter(e) { if(e.key==='Enter') sendAiMsg(); }
+function appendAiMsg(text, type) {
+  const msgs = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + type;
+  div.innerHTML = text.replace(/\n/g,'<br>');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function showAiThinking() {
+  const msgs = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.id = 'aiThinking'; div.className = 'ai-thinking';
+  div.innerHTML = '<div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>';
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+function removeAiThinking() { const el = document.getElementById('aiThinking'); if(el) el.remove(); }
+function toggleVoice() {
+  const btn = document.getElementById('voiceBtn');
+  btn.textContent = '🎙️ Listening...';
+  btn.style.background = 'rgba(255,107,107,.15)';
+  setTimeout(() => {
+    btn.textContent = '🎙️ Hold to Speak';
+    btn.style.background = '';
+    document.getElementById('aiInput').value = 'Explain integration by parts';
+  }, 2000);
+}
+
+// ——— MUSIC ———
+function toggleMusic() {
+  musicPlaying = !musicPlaying;
+  document.getElementById('playBtn').textContent = musicPlaying ? '⏸' : '▶';
+  showToast(musicPlaying ? '🎵 Music playing' : '⏸ Music paused', 'success');
+}
+function nextTrack() { musicIdx = (musicIdx+1)%tracks.length; document.getElementById('musicTitle').textContent = tracks[musicIdx]; showToast('🎵 '+tracks[musicIdx],'success'); }
+function prevTrack() { musicIdx = (musicIdx-1+tracks.length)%tracks.length; document.getElementById('musicTitle').textContent = tracks[musicIdx]; showToast('🎵 '+tracks[musicIdx],'success'); }
+
+// ——— THEME ———
+function toggleTheme() {
+  isLightMode = !isLightMode;
+  document.body.classList.toggle('light-mode', isLightMode);
+  const icon = isLightMode ? '☀️' : '🌙';
+  const label = isLightMode ? 'Dark Mode' : 'Light Mode';
+  document.getElementById('themeIcon').textContent = icon;
+  document.getElementById('themeLabel').textContent = label;
+  document.getElementById('topThemeBtn').textContent = icon;
+}
+
+// ——— MODALS ———
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.getElementById(id).style.display = 'flex';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.getElementById(id).style.display = 'none';
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'), m.style.display='none'; });
+});
+
+// ——— TOAST ———
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = '', 3000);
+}
+
+// ——— SIDEBAR TOGGLE (mobile) ———
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  s.style.display = s.style.display === 'flex' ? 'none' : 'flex';
+}
+
+// Handle resize
+window.addEventListener('resize', () => {
+  const mb = document.getElementById('menuBtn');
+  if(mb) mb.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+});
+window.dispatchEvent(new Event('resize'));
+</script>
+</body>
+</html>
